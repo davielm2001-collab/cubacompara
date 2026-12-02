@@ -16,7 +16,7 @@ on:
       - 'sitemap.xml'
       - 'robots.txt'
       - '.nojekyll'
-      - 'fotos-ligeras.py'
+      - 'paginas-google.mjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -38,9 +38,9 @@ jobs:
           # Overlay: repo-root files win over the packaged copy, so daily
           # updates only need to push index.html (assets stay in the zip).
           cp -f index.html sitemap.xml robots.txt .nojekyll _site/ 2>/dev/null || true
-      - name: Fotos ligeras (cada foto se descarga por separado)
-        # Si algo falla, se publica la web tal cual: nunca bloquea la actualización diaria.
-        run: python3 fotos-ligeras.py _site/index.html || echo "::warning::Fotos ligeras no aplicado"
+      - name: Páginas para Google (solo añade /precios/ y /tiendas-cuba/)
+        # Nunca toca index.html ni las fotos. Si falla, la web se publica igual que siempre.
+        run: node paginas-google.mjs _site || echo "::warning::No se han creado las páginas para Google"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
