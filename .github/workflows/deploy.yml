@@ -16,6 +16,7 @@ on:
       - 'sitemap.xml'
       - 'robots.txt'
       - '.nojekyll'
+      - 'fotos-ligeras.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -37,6 +38,9 @@ jobs:
           # Overlay: repo-root files win over the packaged copy, so daily
           # updates only need to push index.html (assets stay in the zip).
           cp -f index.html sitemap.xml robots.txt .nojekyll _site/ 2>/dev/null || true
+      - name: Fotos ligeras (cada foto se descarga por separado)
+        # Si algo falla, se publica la web tal cual: nunca bloquea la actualización diaria.
+        run: python3 fotos-ligeras.py _site/index.html || echo "::warning::Fotos ligeras no aplicado"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
