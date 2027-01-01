@@ -17,6 +17,7 @@ on:
       - 'robots.txt'
       - '.nojekyll'
       - 'paginas-google.mjs'
+      - 'mejoras/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -38,6 +39,14 @@ jobs:
           # Overlay: repo-root files win over the packaged copy, so daily
           # updates only need to push index.html (assets stay in the zip).
           cp -f index.html sitemap.xml robots.txt .nojekyll _site/ 2>/dev/null || true
+      - name: Mejoras de diseño (tarjeta, ficha, festivos por país, portada de Cuba y efectos)
+        # Solo cambian el aspecto: no tocan productos, precios ni enlaces.
+        # Cada script se detiene sin escribir nada si no reconoce la página;
+        # si alguno falla, la web se publica igual que siempre.
+        run: |
+          for s in portada fichas festivos decoraciones arte universal efectos; do
+            python3 -I mejoras/aplicar_$s.py _site || echo "::warning::No se ha aplicado la mejora: $s"
+          done
       - name: Páginas para Google (solo añade /precios/ y /tiendas-cuba/)
         # Nunca toca index.html ni las fotos. Si falla, la web se publica igual que siempre.
         run: node paginas-google.mjs _site || echo "::warning::No se han creado las páginas para Google"

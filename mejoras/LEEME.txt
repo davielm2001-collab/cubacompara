@@ -1,0 +1,38 @@
+CubaCompara - tarjeta, ficha, festivos por pais, diseno de Cuba y efectos - enero 2027
+
+Que hace
+- aplicar_portada.py <sitio>: tarjeta nueva del catalogo, senal de frescura
+  y barra inferior legible en modo oscuro (solo toca index.html).
+- aplicar_fichas.py <sitio>: pasa las fichas /p/ al diseno nuevo y crea
+  assets/ficha.css y assets/ficha.js. Necesita node (usa datos.mjs).
+- aplicar_festivos.py <sitio>: Dia de la Madre y del Padre segun el pais
+  del comprador (Estados Unidos; Espana y el resto, como hasta ahora).
+- aplicar_decoraciones.py <sitio>: las decoraciones festivas dejan de tapar
+  el texto de la portada (mismos dibujos, recolocados).
+- aplicar_arte.py <sitio>: pone las ilustraciones nuevas de la carpeta arte
+  (ocho fechas; Black Friday conserva su diseno) en lugar de los dibujos antiguos de esa fecha.
+- aplicar_universal.py <sitio>: quita las cuatro estaciones del ano y deja un
+  unico diseno para todo el ano con la panoramica de Cuba de arte_base, a todo el ancho
+  (Capitolio, Morro, bandera, coches clasicos). Las fechas senaladas siguen
+  cambiando la portada. No toca las recomendaciones de verano.
+- aplicar_efectos.py <sitio>: efectos de cada fiesta (nieve que se acumula en
+  los botones, conejo con huevo, fantasma, flores...). Copia fx/ a assets/fest/
+  y anade un cargador al final de la pagina: solo se descarga los dias de
+  fiesta y nunca si el dispositivo pide reducir movimiento.
+- verificar_datos.py <sitio_original> <sitio_convertido>: comprueba que
+  ningun nombre, precio, fecha, nota, foto ni enlace ha cambiado.
+
+Como se usa
+  python3 -I aplicar_portada.py _site
+  python3 -I aplicar_fichas.py _site
+  python3 -I aplicar_festivos.py _site
+  python3 -I aplicar_decoraciones.py _site
+  python3 -I aplicar_arte.py _site
+  python3 -I aplicar_universal.py _site
+  python3 -I aplicar_efectos.py _site
+
+Se puede aplicar encima de cualquier paquete nuevo. Si ya esta aplicado
+no hace nada; si la web ha cambiado y no encuentra un punto de anclaje,
+se detiene sin escribir nada.
+
+Probado sobre el despliegue 247 y sobre el paquete publicado el 1 ene 2027 a las 20:09 (hora de Espana). Nada de esto esta publicado.
