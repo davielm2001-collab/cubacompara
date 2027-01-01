@@ -90,6 +90,55 @@
     pinta();
   }
 
-  function listo() { frescura(); moneda(); favoritos(); }
+  // Fiesta de hoy, con el MISMO calendario que la portada (país elegido en
+  // «Compras desde» o, si no hay, el de la zona horaria). Si un día cambian
+  // las fechas de la portada, hay que cambiarlas también aquí.
+  function festHoy() {
+    var pais = "", tz = "";
+    if (prefs && typeof prefs.origin === "string" && prefs.origin) pais = prefs.origin;
+    else {
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { }
+      if (tz === "Europe/Madrid" || tz === "Atlantic/Canary" || tz === "Africa/Ceuta") pais = "España";
+      else if (["America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "America/Anchorage", "America/Phoenix", "America/Detroit", "America/Boise", "America/Juneau", "America/Sitka", "America/Nome", "America/Adak", "America/Metlakatla", "Pacific/Honolulu", "America/Indiana/Indianapolis", "America/Kentucky/Louisville", "America/North_Dakota/Center", "America/North_Dakota/New_Salem", "America/North_Dakota/Beulah"].indexOf(tz) !== -1) pais = "Estados Unidos";
+    }
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate(), hoy = new Date(y, m - 1, d);
+    function entre(a, b) { return hoy >= a && hoy <= b; }
+    function domingo(mes, n) { var d1 = new Date(y, mes, 1); return new Date(y, mes, 1 + ((7 - d1.getDay()) % 7) + 7 * (n - 1)); }
+    var madre, padreIni, padreFin;
+    if (pais === "Estados Unidos") { padreFin = domingo(5, 3); madre = domingo(4, 2); padreIni = new Date(y, 5, padreFin.getDate() - 6); }
+    else { madre = domingo(4, 1); padreIni = new Date(y, 2, 17); padreFin = new Date(y, 2, 19); }
+    var nov1 = new Date(y, 10, 1), bf = new Date(y, 10, 1 + ((4 - nov1.getDay() + 7) % 7) + 22), bfA = new Date(bf), bfB = new Date(bf);
+    bfA.setDate(bf.getDate() - 3); bfB.setDate(bf.getDate() + 3);
+    var mdA = new Date(madre); mdA.setDate(madre.getDate() - 6);
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100, dd = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+      h = (19 * a + b - dd - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451),
+      es = new Date(y, Math.floor((h + l - 7 * mm + 114) / 31) - 1, ((h + l - 7 * mm + 114) % 31) + 1), esA = new Date(es);
+    esA.setDate(es.getDate() - 7);
+    if (entre(bfA, bfB)) return "blackfriday";
+    if ((m === 12 && d === 31) || (m === 1 && d === 1)) return "anonuevo";
+    if (m === 1 && d >= 2 && d <= 6) return "reyes";
+    if ((m === 11 && d >= 15) || m === 12 || (m === 1 && d <= 6)) return "navidad";
+    if (m === 10 && d >= 24) return "halloween";
+    if (m === 2 && d >= 8 && d <= 14) return "sanvalentin";
+    if (entre(padreIni, padreFin)) return "padre";
+    if (entre(esA, es)) return "pascua";
+    if (entre(mdA, madre)) return "madre";
+    return "";
+  }
+  window.ccFestHoy = festHoy;
+  // Adornos de la fiesta sobre los botones de la ficha: solo los días de
+  // fiesta y nunca si el dispositivo pide reducir movimiento.
+  function efectos() {
+    try {
+      var fest = festHoy();
+      if (!fest || !document.body) return;
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      document.body.setAttribute("data-fest", fest);
+      var go = function () { setTimeout(function () { var s = document.createElement("script"); s.src = "/assets/fest/fest-fx.js?v=2"; s.async = true; document.head.appendChild(s); }, 500); };
+      if (document.readyState === "complete") go(); else window.addEventListener("load", go);
+    } catch (e) { /* un adorno nunca debe romper la ficha */ }
+  }
+
+  function listo() { frescura(); moneda(); favoritos(); efectos(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", listo); else listo();
 })();

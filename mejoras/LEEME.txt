@@ -19,6 +19,11 @@ Que hace
   los botones, conejo con huevo, fantasma, flores...). Copia fx/ a assets/fest/
   y anade un cargador al final de la pagina: solo se descarga los dias de
   fiesta y nunca si el dispositivo pide reducir movimiento.
+- aplicar_arreglos.py <sitio>: con la lista vacia, "Pedir desde Cuba" ya no
+  muestra el subtotal ni los botones de WhatsApp y Copiar enlace (la web los
+  marcaba como ocultos, pero se veian y no hacian nada).
+- Los efectos de fiesta tambien salen en las fichas (ficha.js lleva el mismo
+  calendario que la portada: si cambian las fechas alli, cambiarlas aqui).
 - verificar_datos.py <sitio_original> <sitio_convertido>: comprueba que
   ningun nombre, precio, fecha, nota, foto ni enlace ha cambiado.
 
@@ -30,6 +35,7 @@ Como se usa
   python3 -I aplicar_arte.py _site
   python3 -I aplicar_universal.py _site
   python3 -I aplicar_efectos.py _site
+  python3 -I aplicar_arreglos.py _site
 
 Se puede aplicar encima de cualquier paquete nuevo. Si ya esta aplicado
 no hace nada; si la web ha cambiado y no encuentra un punto de anclaje,

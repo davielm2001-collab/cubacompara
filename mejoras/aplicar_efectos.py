@@ -21,7 +21,7 @@ ARCHIVOS = ["fest-fx.js", "conejo.webp", "fantasma.webp"]
 CARGADOR = (
     '<script id="cc-efectos-v1">(function(){try{var b=document.body;if(!b||!b.getAttribute("data-fest"))return;'
     'if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
-    'var go=function(){setTimeout(function(){var s=document.createElement("script");s.src="assets/fest/fest-fx.js?v=1";'
+    'var go=function(){setTimeout(function(){var s=document.createElement("script");s.src="assets/fest/fest-fx.js?v=2";'
     's.async=true;document.head.appendChild(s)},500)};'
     'if(document.readyState==="complete")go();else window.addEventListener("load",go)}catch(e){}})();</script>\n'
 )

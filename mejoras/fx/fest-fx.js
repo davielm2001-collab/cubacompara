@@ -10,7 +10,7 @@
     if (!Element.prototype.animate || !window.WeakMap) return;
     window.CC_fx = F;
     var BASE = (document.currentScript && document.currentScript.src || "assets/fest/x").replace(/[^\/]*$/, "");
-    var SEL = ".btn-search, .card .cta, a.ver, .btn-compare, .btn-guide, .ped-card-btn, .ah-card-btn, .pb-btn";
+    var SEL = ".btn-search, .card .cta, body[data-cc-ficha] a.cta, a.ver, .btn-compare, .btn-guide, .ped-card-btn, .ah-card-btn, .pb-btn";
     var T0 = Date.now(), GROW = 38000;
 
     /* ---------- dibujos ---------- */
@@ -87,6 +87,8 @@
     var layer = document.createElement("div");
     layer.className = "ccfx-layer";
     layer.setAttribute("aria-hidden", "true");
+    // En la ficha el menú inferior va en una capa más baja que en la portada: los adornos pasan por debajo.
+    if (B.hasAttribute("data-cc-ficha")) layer.style.zIndex = "40";
     B.appendChild(layer);
 
     /* ---------- adornos que crecen sobre los botones ---------- */
