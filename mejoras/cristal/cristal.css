@@ -243,6 +243,34 @@ html body .s2-lupa .s2-lente{visibility:visible}
 html[data-anim="1"] body .cc-bnav.con-pil{transition:scale .45s cubic-bezier(.25,1.2,.35,1),translate .45s cubic-bezier(.25,1.2,.35,1)}html[data-anim="1"] body .cc-bnav.s2-encoge{scale:.88;translate:0 4px}
 html[data-anim="0"]{--liq1:var(--cc);--liq2:var(--cc)}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){html body .cc-bnav.con-pil::before{background:var(--cg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* instalar app */
+html body .lst-backdrop{bottom:-140px}.s2-bd{position:fixed;inset:0 0 -140px;z-index:420;background:rgba(6,16,34,.5)}
+.s2-inst{position:fixed;z-index:421;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:460px;max-height:calc(100dvh - 40px);overflow:auto;margin:0 auto;padding:20px;border-radius:30px;background:var(--cc);color:var(--ink);box-shadow:0 20px 60px rgba(6,16,34,.4)}
+@media (min-width:700px){.s2-inst{top:0;bottom:0;height:fit-content;margin:auto}}
+.s2-icab{display:flex;gap:14px;align-items:flex-start}.s2-icab img{border-radius:14px;flex:none}.s2-icab>div{flex:1;min-width:0}.s2-icab h3{margin:0 0 4px;font:700 1.15rem/1.25 "Sora",sans-serif}.s2-icab p{margin:0;font-size:.85rem;line-height:1.4;color:var(--ink-soft)}html body .s2-ix{flex:none;font-size:1.3rem;color:var(--ink)}
+.s2-inst ol{list-style:none;counter-reset:p;margin:18px 0;padding:0;display:grid;gap:8px}.s2-inst li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--surface-2);font-size:.95rem;line-height:1.4}.s2-inst li::before{content:counter(p);flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand);color:var(--cc);display:flex;align-items:center;justify-content:center;font-weight:700}
+html body .s2-iok{width:100%;min-height:50px;border:0;border-radius:18px;background:var(--btn);color:#fff;font:700 1rem "Public Sans",sans-serif;cursor:pointer}.s2-iok:focus-visible,.s2-ix:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+html[data-anim="1"] .s2-inst{animation:s2Sube .44s cubic-bezier(.2,1.1,.35,1)}html[data-anim="1"] .s2-bd{animation:s2Vel .3s ease}
+/* aviso de cookies: fondo liso y texto del mismo tema (claro, oscuro o automático) */
+html body .cc-consent.cc-consent{background:var(--cc);color:var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none}html body .cc-consent .cc-consent-btns button{min-height:48px;border-radius:16px;font-weight:700}html body .cc-consent #ccReject{background:var(--surface-2);color:var(--ink);border:0}html body .cc-consent #ccAccept{background:#0f62c4;color:#fff;border:0}
+/* de uno en uno: el destino se pregunta cuando las cookies ya están contestadas */
+body:has(#ccConsent:not([hidden])) .dest-modal,body:has(#ccConsent:not([hidden])) .dest-bd{visibility:hidden}
+/* pedir desde Cuba: fila que se toca y ventana del producto */
+html body .ped-row{border-radius:18px;padding:12px}html body .ped-info[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent}html body .ped-info[role=button]:focus-visible{outline:3px solid var(--brand);outline-offset:4px;border-radius:10px}
+.s2-vf{display:flex;align-items:center;gap:7px;margin-top:7px;color:var(--brand);font-weight:700;font-size:.8rem}.s2-vf::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.s2-prod{padding:0;display:flex;flex-direction:column;overflow:hidden;max-height:min(720px,calc(100dvh - 40px))}
+html body .s2-prod .s2-ix{position:absolute;top:12px;right:12px;z-index:2;background:var(--cc)}
+.s2-foto{flex:none;height:min(250px,32dvh);background:#fff;display:flex;align-items:center;justify-content:center;padding:12px}.s2-foto img{max-width:100%;max-height:100%;width:auto;height:100%;object-fit:contain}html body .s2-foto .nophoto{color:#56657a;background:none;text-align:center;font-size:.85rem;position:static;height:auto}
+.s2-pc{padding:16px 20px 4px;overflow:auto;overscroll-behavior:contain;min-height:0;flex:0 1 auto}.s2-pc h3{margin:0;font:700 1.15rem/1.3 "Sora",sans-serif;overflow-wrap:anywhere}.s2-pc h4{margin:14px 0 8px;font-size:1rem}.s2-ti{margin:4px 0 0;font-size:.85rem;color:var(--ink-soft)}
+.s2-pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:8px}.s2-pr>b{font:800 1.45rem "Sora",sans-serif;color:var(--price)}.s2-pr>span{font-size:.82rem;color:var(--ink-soft)}html body .s2-pr>.badge-out{color:var(--accent)}
+.s2-trae{list-style:none;margin:0;padding:0;display:grid;gap:6px}.s2-trae li{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:14px;background:var(--surface-2);font-size:.92rem;line-height:1.35}.s2-inst .s2-trae li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--good);flex:none}
+.s2-pn{margin:10px 0 0;font-size:.82rem;line-height:1.45;color:var(--ink-soft)}
+.s2-pp{flex:none;display:flex;gap:10px;align-items:center;padding:14px 20px 18px}html body .s2-pp .s2-iok{flex:1;width:auto}html body .s2-pp .s2-iok:disabled{background:var(--surface-2);color:var(--good)}.s2-at{display:flex;align-items:center;min-height:50px;padding:0 6px;color:var(--brand);font-weight:700;font-size:.9rem;text-decoration:none}
+/* oferta del día: la foto limpia y el corazón en la esquina de la tarjeta (la etiqueta repetía el título) */
+html body .daily-wrap .deal{position:relative}html body .daily-wrap .deal .photo{position:static}html body .daily-wrap .deal .photo .fav{top:10px;right:10px;left:auto}html body .daily-wrap .deal .card-badges .tag{display:none}html body .daily-wrap .deal .dbody h3{padding-right:52px}
+@media (min-width:768px){html body .daily-wrap .deal .dbody h3{padding-right:0}}
+/* los avisos nunca quedan detrás del menú «Más» */
+html body .share-toast{z-index:410}
 /* entrada de las ventanas */
 @keyframes s2Sube{from{opacity:0;transform:translateY(46px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes s2Cae{from{opacity:0;transform:scale(.86) translateY(-14px)}to{opacity:1;transform:none}}

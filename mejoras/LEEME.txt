@@ -57,3 +57,5 @@ Interruptor en Ajustes > «Animaciones y efectos» (`localStorage["cubacompara:a
 Cortes: móvil hasta 767 px, tableta 768-1023, escritorio desde 1024. Prueba en 10 tamaños: `tools/tabletas.py`.
 La tarjeta de la promo de ETECSA de enero sale «Por confirmar en ETECSA» y desaparece sola el 1 de febrero de 2027.
 Barra inferior (sistema.js, menu()): burbuja que sigue al dedo, con muelle y efecto lupa; al soltar abre la pestaña.
+Instalar app (sistema.js, instala()): con instalación directa usa el botón original; si no la hay (iPhone), muestra los pasos en una ventana.
+Pedir desde Cuba: al tocar un producto, ventana con foto, precio y contenido publicado (sistema.js, pedido()). Cookies: fondo liso y texto del tema; el destino se pregunta después.

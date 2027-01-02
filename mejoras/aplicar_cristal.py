@@ -44,7 +44,7 @@ def main():
     v = hashlib.sha256(b"".join(open(os.path.join(AQUI, "cristal", a), "rb").read() for a in ARCHIVOS)).hexdigest()[:8]
     for a in ARCHIVOS:
         shutil.copyfile(os.path.join(AQUI, "cristal", a), sitio + "/assets/" + a)
-    previo = '<script>try{var a=localStorage.getItem("cubacompara:anim");document.documentElement.setAttribute("data-anim",a==="0"||(a!=="1"&&matchMedia("(prefers-reduced-motion: reduce)").matches)?"0":"1")}catch(e){}</script>\n'
+    previo = '<script>try{var a=localStorage.getItem("cubacompara:anim");document.documentElement.setAttribute("data-anim",a==="0"||(a!=="1"&&matchMedia("(prefers-reduced-motion: reduce)").matches)?"0":"1")}catch(e){}addEventListener("beforeinstallprompt",function(){window.CC_inst=1});</script>\n'
     enlace = previo + '<link rel="stylesheet" id="cc-cristal-v1" href="assets/cristal.css?v=%s">\n' % v
     guion = '<script defer src="assets/tiendas.js?v=%s"></script><script defer src="assets/sistema.js?v=%s"></script>\n' % (v, v)
     open(ruta, "w", encoding="utf-8").write(h.replace("</head>", enlace + "</head>").replace("</body>", guion + "</body>"))

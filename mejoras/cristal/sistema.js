@@ -20,6 +20,17 @@
     eneroT: ["Anunciada para recargas de 500 a 1.250 CUP, del 1 al 31 de enero.", "Announced for top-ups of 500 to 1,250 CUP, January 1 to 31."],
     porConf: ["Por confirmar en ETECSA", "To be confirmed with ETECSA"], verE: ["Ver en etecsa.cu", "See etecsa.cu"],
     cond: ["Condiciones", "Conditions"], det: ["Detalles", "Details"], precios: ["Cómo se calculan los precios", "How prices are calculated"],
+    pVer: ["Ver foto", "See photo"], pVerC: ["Ver foto y qué trae", "See photo and contents"], pTrae: ["Qué trae", "What's in it"], pTraeS: ["Contenido publicado por la tienda.", "Contents as published by the store."],
+    pSin: ["No tenemos la lista de lo que trae. Compruébala en la tienda antes de pagar.", "We don't have the list of contents. Check it at the store before paying."],
+    pTienda: ["Ver en la tienda", "See at the store"], pAdd: ["Añadir a la lista", "Add to the list"], pAdded: ["Ya está en tu lista", "Already in your list"], pOut: ["Agotado", "Out of stock"], pEn: ["en la tienda", "at the store"], pAntes: ["Antes:", "Before:"],
+    insT: ["Pon CubaCompara en tu pantalla", "Add CubaCompara to your screen"], insS: ["Se abre como una app. Es gratis y no ocupa casi nada.", "It opens like an app. It is free and takes almost no space."],
+    insOk: ["Entendido", "Got it"], insX: ["Cerrar", "Close"], insCop: ["Copiar enlace", "Copy link"], insCopiado: ["Enlace copiado", "Link copied"],
+    i1: ["Toca los tres puntos «···» junto a la dirección y luego «Compartir». Si ya ves el cuadrado con la flecha, toca ese.", "Tap the three dots “···” next to the address, then “Share”. If you already see the square with the arrow, tap that."],
+    i1n: ["Toca el botón de compartir de tu navegador: el cuadrado con la flecha.", "Tap your browser's share button: the square with the arrow."],
+    i2: ["Baja por la lista y toca «Añadir a pantalla de inicio».", "Scroll down the list and tap “Add to Home Screen”."],
+    i3: ["Deja activada la opción de abrirla como app y toca «Añadir».", "Leave the option to open it as an app on, and tap “Add”."],
+    a1: ["Toca el menú del navegador: los tres puntos «⋮» de arriba.", "Tap the browser menu: the three dots “⋮” at the top."], a2: ["Toca «Instalar app» o «Añadir a pantalla de inicio».", "Tap “Install app” or “Add to Home screen”."], a3: ["Confirma y tendrás el icono en tu pantalla.", "Confirm and the icon will be on your screen."],
+    f1: ["Estás dentro de otra app, y desde aquí no se puede instalar.", "You are inside another app, and it can't be installed from here."], f2: ["Copia el enlace y ábrelo en Safari o Chrome.", "Copy the link and open it in Safari or Chrome."], f3: ["Allí vuelve a tocar «Más» y «Instalar app».", "There, tap “More” and “Install app” again."],
     clave: ["Cambiar contraseña", "Change password"], claveS: ["La de tu cuenta", "For your account"], salir: ["Cerrar sesión", "Sign out"],
     privS: ["Tu cuenta solo guarda tus favoritos, tu lista, tus avisos y tus ajustes. Cada persona solo ve sus propios datos.", "Your account only stores your favorites, list, alerts and settings. Each person only sees their own data."],
     recoS: ["Favoritos, lista y avisos se quedan", "Favorites, list and alerts stay"],
@@ -267,6 +278,93 @@
     if (pie) pie.classList.add("s2-pie");
   }
 
+  /* ---------- Instalar app ----------
+     Con instalación directa (Android) sigue el botón original. Si no la hay (iPhone), pasos en una ventana. */
+  function instala() {
+    var b = $("#ccInstallBtn"), hoja = $("#ccSheet"); if (!b) return;
+    function cierraHoja() { if (hoja) hoja.hidden = true; var m = $('[data-ccnav="mas"]'); if (m) m.setAttribute("aria-expanded", "false"); }
+    function abre() {
+      var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), dentro = /FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|BytedanceWebview|Line\/|WhatsApp|; wv\)/i.test(ua);
+      var pasos = dentro ? ["f1", "f2", "f3"] : ios ? [/CriOS|FxiOS|EdgiOS|OPiOS|OPT\//.test(ua) ? "i1n" : "i1", "i2", "i3"] : ["a1", "a2", "a3"];
+      var bd = el("div", "s2-bd"), v = el("div", "s2-inst"), cab = el("div", "s2-icab"), ic = el("img"), x = el("button", "lst-x s2-ix"), h = el("h3", "", "insT"), ol = el("ol"), ok = el("button", "s2-iok", dentro ? "insCop" : "insOk");
+      v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); h.id = "s2InstT"; v.setAttribute("aria-labelledby", h.id); ic.src = "/apple-touch-icon.png"; ic.alt = ""; ic.width = ic.height = 56;
+      x.type = ok.type = "button"; x.textContent = "×"; x.setAttribute("data-s2a", "insX"); x.setAttribute("aria-label", t("insX"));
+      var tx = el("div"); tx.appendChild(h); tx.appendChild(el("p", "", "insS")); cab.appendChild(ic); cab.appendChild(tx); cab.appendChild(x);
+      pasos.forEach(function (k) { var li = el("li"); li.appendChild(el("span", "", k)); ol.appendChild(li); });
+      v.appendChild(cab); v.appendChild(ol); v.appendChild(ok);
+      function fuera() { D.removeEventListener("keydown", tecla); bd.remove(); v.remove(); var m = $('[data-ccnav="mas"]'); if (m && m.offsetWidth) m.focus({ preventScroll: true }); }
+      function tecla(e) { if (e.key === "Escape") fuera(); else if (e.key === "Tab") { e.preventDefault(); (D.activeElement === ok ? x : ok).focus(); } }
+      bd.addEventListener("click", fuera); x.addEventListener("click", fuera); D.addEventListener("keydown", tecla);
+      ok.addEventListener("click", function () {
+        if (!dentro) return fuera();
+        var u = location.origin + "/", hecho = function () { ok.setAttribute("data-s2", "insCopiado"); ok.textContent = t("insCopiado"); }, viejo = function () { var i = el("input"); i.value = u; v.appendChild(i); i.select(); try { if (D.execCommand("copy")) hecho(); } catch (e) { } i.remove(); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(hecho, viejo); else viejo();
+      });
+      D.body.appendChild(bd); D.body.appendChild(v); ok.focus({ preventScroll: true });
+    }
+    D.addEventListener("click", function (e) {
+      if (!e.target.closest || !e.target.closest("#ccInstallBtn")) return;
+      cierraHoja(); if (window.CC_inst) { window.CC_inst = 0; return; }
+      e.stopPropagation(); e.preventDefault(); abre();
+    }, true);
+  }
+
+  /* ---------- Pedir desde Cuba: ventana pequeña con la foto y lo que trae ----------
+     La lista sigue sin fotos (conexiones lentas): cada foto se pide solo al tocar su producto. */
+  function trae(p) {
+    var m = /(?:incluye:|contiene:?|este lleva|contenido[^:.]{0,80}:)\s*([^]+?)(?=\.\s+[A-ZÁÉÍÓÚÑ]|\.\s*$|$)/i.exec(p.note || ""); if (!m) return [];
+    var L = m[1].replace(/\s*\(según su ficha oficial\)/i, "").split(/,\s+(?![^(]*\))/), u = L.pop().split(/\s+y\s+(?![^(]*\))/);
+    L = L.concat(u.length > 1 ? [u.slice(0, -1).join(" y "), u[u.length - 1]] : u).map(function (x) { return x.trim(); }).filter(Boolean);
+    return L.length > 1 ? L : [];
+  }
+  function pedido() {
+    var P = $("#pedPanel"); if (!P || !window.findProduct || !window.imgTag || !window.fmt) return;
+    function marca() {
+      $$(".ped-row", P).forEach(function (r) {
+        var i = $(".ped-info", r), b = $("[data-ped-add],[data-ped-remove]", r); if (!i || !b || i._s2) return; i._s2 = 1;
+        var id = b.getAttribute("data-ped-add") || b.getAttribute("data-ped-remove"), p = window.findProduct(id); if (!p) return;
+        i.setAttribute("role", "button"); i.tabIndex = 0; i.setAttribute("data-s2p", id); i.setAttribute("aria-haspopup", "dialog");
+        i.appendChild(el("span", "s2-vf", p.cat === "Combos" ? "pVerC" : "pVer"));
+      });
+    }
+    function abre(id, origen) {
+      var p = window.findProduct(id); if (!p) return;
+      var S = window.state, bd = el("div", "s2-bd"), v = el("div", "s2-inst s2-prod"), x = el("button", "lst-x s2-ix"), ph = el("div", "s2-foto"), c = el("div", "s2-pc"), h = txt("h3", "", p.name), combo = p.cat === "Combos", L = trae(p);
+      v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); h.id = "s2ProdT"; v.setAttribute("aria-labelledby", h.id);
+      x.type = "button"; x.textContent = "×"; x.setAttribute("data-s2a", "insX"); x.setAttribute("aria-label", t("insX"));
+      ph.innerHTML = p.img ? window.imgTag(p) : window.noPhotoHTML(p); var im = $("img", ph); if (im) im.loading = "eager";
+      c.appendChild(h); c.appendChild(txt("p", "s2-ti", p.store + " · " + p.cat));
+      var pr = el("div", "s2-pr"); pr.appendChild(txt("b", "", window.fmt(window.convert(p, S.cur), S.cur)));
+      if (p.cur !== S.cur) { var o = txt("span", "", window.fmtVal ? window.fmtVal(p.price, p.cur) + " " : ""); if (o.textContent) { o.appendChild(el("span", "", "pEn")); pr.appendChild(o); } }
+      if (p.was && window.fmtVal) { var w = el("span"); w.appendChild(el("span", "", "pAntes")); w.appendChild(D.createTextNode(" " + window.fmtVal(p.was, p.cur))); pr.appendChild(w); }
+      if (window.isOutUI && window.isOutUI(p)) pr.appendChild(el("span", "badge-out", "pOut"));
+      c.appendChild(pr);
+      if (combo) {
+        c.appendChild(el("h4", "", "pTrae"));
+        if (L.length) { var ul = el("ul", "s2-trae"); L.forEach(function (i) { ul.appendChild(txt("li", "", i.charAt(0).toUpperCase() + i.slice(1))); }); c.appendChild(ul); c.appendChild(el("p", "s2-pn", "pTraeS")); }
+        else c.appendChild(el("p", "s2-pn", "pSin"));
+      }
+      var dl = window.deliveryLabel ? window.deliveryLabel(p) : ""; if (dl) { var d = el("p", "s2-pn"); d.innerHTML = dl; c.appendChild(d); }
+      var nota = window.noteHTML ? window.noteHTML(p) : ""; if (nota && !L.length) { var n = el("div", "s2-pn"); n.innerHTML = nota; c.appendChild(n); }
+      var pie = el("div", "s2-pp"), ya = !!P.querySelector('[data-ped-remove="' + id + '"]'), ad = el("button", "s2-iok", ya ? "pAdded" : "pAdd"), a = el("a", "s2-at", "pTienda");
+      ad.type = "button"; ad.disabled = ya; ad.setAttribute("data-ped-add", id); a.href = window.purl(p); a.target = "_blank"; a.rel = window.linkRel(p.store);
+      pie.appendChild(ad); pie.appendChild(a); v.appendChild(x); v.appendChild(ph); v.appendChild(c); v.appendChild(pie);
+      function fuera() { D.removeEventListener("keydown", tecla, true); bd.remove(); v.remove(); var r = origen && origen.isConnected ? origen : P.querySelector('[data-s2p="' + id + '"]'); if (r) r.focus({ preventScroll: true }); }
+      function tecla(e) {
+        if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); return fuera(); }
+        if (e.key !== "Tab") return; var F = $$("button:not(:disabled),a[href]", v), k = F.indexOf(D.activeElement); e.preventDefault(); F[(k + (e.shiftKey ? F.length - 1 : 1)) % F.length].focus();
+      }
+      bd.addEventListener("click", fuera); x.addEventListener("click", fuera); D.addEventListener("keydown", tecla, true);
+      // El propio botón de la lista añade el producto; aquí solo cambia el texto y se cierra.
+      ad.addEventListener("click", function () { setTimeout(function () { ad.disabled = true; ad.setAttribute("data-s2", "pAdded"); ad.textContent = t("pAdded"); setTimeout(fuera, 650); }, 0); });
+      D.body.appendChild(bd); D.body.appendChild(v); x.focus({ preventScroll: true });
+    }
+    P.addEventListener("click", function (e) { var i = e.target.closest("[data-s2p]"); if (i) abre(i.getAttribute("data-s2p"), i); });
+    P.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.hasAttribute("data-s2p")) { e.preventDefault(); abre(e.target.getAttribute("data-s2p"), e.target); } });
+    info($("#pedTitle"), [$("#pedSub")]);
+    ["#pedResults", "#pedMine"].forEach(function (q) { var u = $(q); if (u) new MutationObserver(function () { prueba(marca); }).observe(u, { childList: true }); }); marca();
+  }
+
   /* ---------- movimiento ---------- */
   /* Barra inferior: la burbuja sigue al dedo con un muelle, se estira con la velocidad y hace
      de lupa (dentro lleva una copia de los botones, ampliada). Al soltar, abre la pestaña de debajo. */
@@ -365,7 +463,7 @@
     D.addEventListener("click", function (e) { var f = e.target.closest && e.target.closest(".fav"); if (f) mueve($("svg", f) || f, [{ scale: "1" }, { scale: "1.5" }, { scale: ".85" }, { scale: "1" }], { duration: 480, easing: "ease-out" }); }, true);
     $$(".cartnav-btn,.favnav-btn").forEach(function (b) { var ult = b.textContent; new MutationObserver(function () { if (b.textContent !== ult) { ult = b.textContent; mueve(b, [{ transform: "none" }, { transform: "translateY(-6px) scale(1.14)" }, { transform: "none" }], { duration: 460, easing: MUELLE }); } }).observe(b, { childList: true, characterData: true, subtree: true }); });
   }
-  function todo() { [recargas, cabeceras, inicio, inicio2, guias, ofertas, envios, ventanas, cuenta, menu, movimiento].forEach(prueba); }
+  function todo() { [recargas, cabeceras, inicio, inicio2, guias, ofertas, envios, ventanas, cuenta, instala, pedido, menu, movimiento].forEach(prueba); }
   // Recargas lee importes y cambio cuando la web ya los ha recalculado.
   if (D.readyState === "complete") todo(); else window.addEventListener("load", todo);
 })();
