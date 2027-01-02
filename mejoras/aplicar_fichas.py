@@ -214,7 +214,7 @@ def main():
         sys.exit(1)
     sitio = sys.argv[1].rstrip("/")
     datos = json.loads(subprocess.run(["node", os.path.join(AQUI, "datos.mjs"), sitio], check=True, capture_output=True, text=True).stdout)
-    version = re.sub(r"[^0-9a-z]", "", datos["ratesDate"].lower()) + "c"
+    version = re.sub(r"[^0-9a-z]", "", datos["ratesDate"].lower()) + "e"
     os.makedirs(sitio + "/assets", exist_ok=True)
     open(sitio + "/assets/ficha.css", "w", encoding="utf-8").write(open(os.path.join(AQUI, "ficha.css"), encoding="utf-8").read())
     js = open(os.path.join(AQUI, "ficha.js"), encoding="utf-8").read()

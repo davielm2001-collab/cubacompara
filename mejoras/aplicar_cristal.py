@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""CubaCompara · Iconos propios y acabado de cristal (ene 2027).
+
+Uso:  python3 -I aplicar_cristal.py <carpeta_del_sitio>
+
+Copia cristal/cristal.css y cristal/simbolos.woff2 a assets/ y los enlaza al
+final del <head> de la portada. Solo es estilo: iconos nuevos, flechas y
+estrellas dibujadas (en iPhone «↗» salía como emoji) y barras, menú y
+ventanas translúcidos. tiendas.js deja la sección Tiendas compacta, con los
+mismos datos plegados en «Detalles». No cambia los productos, los precios ni los enlaces.
+Va el último. Es re-aplicable.
+"""
+import hashlib
+import os
+import shutil
+import sys
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+MARCA = "cc-cristal-v1"
+ARCHIVOS = ("cristal.css", "simbolos.woff2", "tiendas.js")
+
+
+def fallo(msg):
+    print("ERROR: " + msg + ". No he escrito nada.")
+    sys.exit(1)
+
+
+def main():
+    if len(sys.argv) != 2:
+        fallo("uso: aplicar_cristal.py <carpeta_del_sitio>")
+    sitio = sys.argv[1].rstrip("/")
+    ruta = sitio + "/index.html"
+    h = open(ruta, encoding="utf-8").read()
+    for a in ARCHIVOS:
+        if not os.path.isfile(os.path.join(AQUI, "cristal", a)):
+            fallo("falta cristal/%s junto al script" % a)
+    if MARCA in h:
+        print("Ya estaba aplicado: no cambio nada.")
+        return
+    if h.count("</head>") != 1:
+        fallo("no encuentro un único </head>")
+    if h.count("</body>") != 1:
+        fallo("no encuentro un único </body>")
+    v = hashlib.sha256(b"".join(open(os.path.join(AQUI, "cristal", a), "rb").read() for a in ARCHIVOS)).hexdigest()[:8]
+    for a in ARCHIVOS:
+        shutil.copyfile(os.path.join(AQUI, "cristal", a), sitio + "/assets/" + a)
+    enlace = '<link rel="stylesheet" id="cc-cristal-v1" href="assets/cristal.css?v=%s">\n' % v
+    guion = '<script defer src="assets/tiendas.js?v=%s"></script>\n' % v
+    open(ruta, "w", encoding="utf-8").write(h.replace("</head>", enlace + "</head>").replace("</body>", guion + "</body>"))
+    print("Iconos y cristal aplicados.")
+
+
+if __name__ == "__main__":
+    main()

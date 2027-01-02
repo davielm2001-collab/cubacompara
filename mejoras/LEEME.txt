@@ -11,6 +11,8 @@ Que hace
   el texto de la portada (mismos dibujos, recolocados).
 - aplicar_arte.py <sitio>: pone las ilustraciones nuevas de la carpeta arte
   (ocho fechas; Black Friday conserva su diseno) en lugar de los dibujos antiguos de esa fecha.
+- aplicar_panoramas.py <sitio>: portada panoramica a todo el ancho en Reyes
+  (arte_ancho/). Va despues de aplicar_arte.py.
 - aplicar_universal.py <sitio>: quita las cuatro estaciones del ano y deja un
   unico diseno para todo el ano con la panoramica de Cuba de arte_base, a todo el ancho
   (Capitolio, Morro, bandera, coches clasicos). Las fechas senaladas siguen
@@ -24,6 +26,8 @@ Que hace
   marcaba como ocultos, pero se veian y no hacian nada).
 - Los efectos de fiesta tambien salen en las fichas (ficha.js lleva el mismo
   calendario que la portada: si cambian las fechas alli, cambiarlas aqui).
+- aplicar_cristal.py <sitio>: iconos propios, flechas y estrella dibujadas,
+  acabado de cristal y seccion Tiendas compacta. Va el ultimo.
 - verificar_datos.py <sitio_original> <sitio_convertido>: comprueba que
   ningun nombre, precio, fecha, nota, foto ni enlace ha cambiado.
 
@@ -33,9 +37,11 @@ Como se usa
   python3 -I aplicar_festivos.py _site
   python3 -I aplicar_decoraciones.py _site
   python3 -I aplicar_arte.py _site
+  python3 -I aplicar_panoramas.py _site
   python3 -I aplicar_universal.py _site
   python3 -I aplicar_efectos.py _site
   python3 -I aplicar_arreglos.py _site
+  python3 -I aplicar_cristal.py _site
 
 Se puede aplicar encima de cualquier paquete nuevo. Si ya esta aplicado
 no hace nada; si la web ha cambiado y no encuentra un punto de anclaje,

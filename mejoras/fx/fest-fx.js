@@ -399,21 +399,25 @@
         })();
         a.tap = function () { a.i.animate([{ transform: "rotate(0)" }, { transform: "rotate(-360deg)" }], { duration: 700, easing: "ease-in-out" }); };
       },
-      // Estrella fugaz de Reyes y una estrella guía que parpadea.
+      // Reyes: destellos pequeños y una estrella fugaz, solo por el cielo (la estrella guía va en la imagen).
       comet: function () {
-        var g = document.createElement("div");
-        g.className = "ccfx-a ccfx-tw";
-        g.innerHTML = spark("#ffe9a3", 16);
-        g.style.left = Math.max(10, Z.w * 0.18) + "px";
-        g.style.top = "6px";
-        zone.appendChild(g);
+        [[0.06, 8, 9], [0.17, 20, 7]].forEach(function (q, k) {
+          var g = document.createElement("div");
+          g.className = "ccfx-a ccfx-tw";
+          g.innerHTML = spark("#ffe9a3", q[2]);
+          g.style.left = (Z.w * q[0]).toFixed(0) + "px";
+          g.style.top = q[1] + "px";
+          g.style.animationDelay = (k * 0.8) + "s";
+          zone.appendChild(g);
+        });
+        if (Z.h < 200) return; // en móvil no hay cielo libre sobre los Reyes
         (function shoot() {
           if (idle()) return wait(2500, shoot);
           var c = document.createElement("div"), len = Z.h < 120 ? 46 : 70;
           c.className = "ccfx-a";
           c.style.cssText = "width:" + len + "px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,233,163,0),#ffe9a3 70%,#fff)";
           zone.appendChild(c);
-          var x0 = rnd(0, Z.w * 0.4), y0 = rnd(2, Z.h * 0.25), d = Math.min(Z.w * 0.5, Z.h * 1.6);
+          var x0 = rnd(0, Z.w * 0.35), y0 = rnd(2, Z.h * 0.06), d = Math.min(Z.w * 0.4, Z.h * 0.5);
           c.animate([{ transform: "translate(" + x0 + "px," + y0 + "px) rotate(18deg)", opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: "translate(" + (x0 + d) + "px," + (y0 + d * 0.32) + "px) rotate(18deg)", opacity: 0 }], { duration: 950, easing: "ease-in" }).onfinish = function () { if (c.parentNode) c.parentNode.removeChild(c); wait(rnd(4500, 8000), shoot); };
         })();
       },

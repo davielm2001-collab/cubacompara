@@ -44,7 +44,7 @@ jobs:
         # Cada script se detiene sin escribir nada si no reconoce la página;
         # si alguno falla, la web se publica igual que siempre.
         run: |
-          for s in portada fichas festivos decoraciones arte universal efectos arreglos; do
+          for s in portada fichas festivos decoraciones arte panoramas universal efectos arreglos cristal; do
             python3 -I mejoras/aplicar_$s.py _site || echo "::warning::No se ha aplicado la mejora: $s"
           done
       - name: Páginas para Google (solo añade /precios/ y /tiendas-cuba/)
