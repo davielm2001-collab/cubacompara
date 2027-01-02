@@ -56,3 +56,4 @@ cuenta reordenada (los botones originales siguen en `#acctCard`), menú y ventan
 Interruptor en Ajustes > «Animaciones y efectos» (`localStorage["cubacompara:anim"]`, "0" = apagado; encendido de fábrica).
 Cortes: móvil hasta 767 px, tableta 768-1023, escritorio desde 1024. Prueba en 10 tamaños: `tools/tabletas.py`.
 La tarjeta de la promo de ETECSA de enero sale «Por confirmar en ETECSA» y desaparece sola el 1 de febrero de 2027.
+Barra inferior (sistema.js, menu()): burbuja que sigue al dedo, con muelle y efecto lupa; al soltar abre la pestaña.

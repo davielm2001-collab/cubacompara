@@ -268,10 +268,82 @@
   }
 
   /* ---------- movimiento ---------- */
+  /* Barra inferior: la burbuja sigue al dedo con un muelle, se estira con la velocidad y hace
+     de lupa (dentro lleva una copia de los botones, ampliada). Al soltar, abre la pestaña de debajo. */
   function menu() {
-    var nav = $("#ccBnav"); if (!nav) return; var pil = el("span", "s2-pil"); pil.setAttribute("aria-hidden", "true"); nav.insertBefore(pil, nav.firstChild); nav.classList.add("con-pil");
-    function pos() { var on = $("button.on", nav); if (!on || !on.offsetWidth) { pil.style.opacity = "0"; return; } pil.style.opacity = "1"; pil.style.width = on.offsetWidth + "px"; pil.style.transform = "translateX(" + on.offsetLeft + "px)"; }
-    new MutationObserver(pos).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"] }); window.addEventListener("resize", pos); pos(); setTimeout(pos, 600);
+    var nav = $("#ccBnav"); if (!nav || !window.PointerEvent) return;
+    var bs = $$("button", nav), pil = el("span", "s2-pil"), len = el("span", "s2-lente"), copias = [];
+    pil.setAttribute("aria-hidden", "true"); pil.appendChild(len); nav.insertBefore(pil, nav.firstChild); nav.classList.add("con-pil");
+    function copia() { len.textContent = ""; copias = bs.map(function (b) { var c = el("span"); $$(":scope > .bnav-ic", b).forEach(function (x) { c.appendChild(x.cloneNode(true)); }); c.appendChild(D.createTextNode(b.textContent.trim())); len.appendChild(c); return c; }); }
+    var M = null, x = 0, vx = 0, w = 0, g = 0, vg = 0, tx = 0, tg = 0, raf = 0, ant = 0, dedo = null, goma = 0, vgo = 0, tgo = 0, mudo = 0;
+    function mide() { M = { W: nav.clientWidth, H: nav.clientHeight, b: bs.map(function (b) { return { l: b.offsetLeft, w: b.offsetWidth }; }) }; }
+    function activo() { for (var k = 0; k < bs.length; k++) if (bs[k].classList.contains("on")) return k; return -1; }
+    function cerca(c) { var m = 0, d = 1e9; M.b.forEach(function (b, k) { var q = Math.abs(b.l + b.w / 2 - c); if (q < d) { d = q; m = k; } }); return m; }
+    function pinta() {
+      var v = Math.min(Math.abs(vx) / 2600, .3), sx = (1 + .17 * g) * (1 + v), sy = (1 + .2 * g) * (1 - v * .55), z = 1 + .15 * g, c = x + w / 2, lupa = g > .02 || v > .02;
+      pil.style.width = w + "px"; pil.style.transform = "translate3d(" + x + "px,0,0) scale(" + sx + "," + sy + ")"; pil.style.setProperty("--g", Math.max(0, Math.min(1, g)).toFixed(3));
+      var h = pil.offsetHeight || M.H - 8, kx = z / sx, ky = z / sy;
+      len.style.width = M.W + "px"; len.style.transform = "translate(" + (w / 2 - c * kx) + "px," + (h / 2 * (1 - ky)) + "px) scale(" + kx + "," + ky + ")";
+      nav.classList.toggle("s2-lupa", lupa);
+      var a = c - w * sx / 2, e = c + w * sx / 2, n = cerca(c);
+      bs.forEach(function (b, k) {
+        var q = M.b[k], i0 = a - q.l, i1 = e - q.l, m = lupa && i1 > 0 && i0 < q.w ? "linear-gradient(90deg,#000 " + (i0 + 3) + "px,transparent " + (i0 + 7) + "px,transparent " + (i1 - 7) + "px,#000 " + (i1 - 3) + "px)" : "";
+        if (b._m !== m) { b._m = m; b.style.webkitMaskImage = m; b.style.maskImage = m; }
+        var cl = k === n ? "s2-c on" : "s2-c"; if (copias[k] && copias[k].className !== cl) copias[k].className = cl;
+      });
+      nav.style.setProperty("--goma", goma.toFixed(2) + "px"); nav.style.setProperty("--crece", (1 + .018 * g).toFixed(4)); nav.style.setProperty("--luz", c + "px");
+    }
+    function paso(t) {
+      var dt = Math.min((t - ant) / 1000, .034) || .016; ant = t;
+      for (var k = 0; k < 4; k++) { // muelle en pasos pequeños: no se desboca si el móvil va justo
+        var d = dt / 4, r = dedo ? 900 : 300, f = dedo ? 52 : 25;
+        vx += ((tx - x) * r - vx * f) * d; x += vx * d; vg += ((tg - g) * 420 - vg * 27) * d; g += vg * d; vgo += ((tgo - goma) * 380 - vgo * 26) * d; goma += vgo * d;
+      }
+      if (!dedo && Math.abs(tx - x) < .2 && Math.abs(vx) < 4 && Math.abs(g - tg) < .004 && Math.abs(vg) < .05 && Math.abs(goma) < .1) { x = tx; g = tg; vx = vg = goma = vgo = 0; raf = 0; pinta(); return; }
+      pinta(); raf = requestAnimationFrame(paso);
+    }
+    function anda() { if (!raf) { ant = performance.now(); raf = requestAnimationFrame(paso); } }
+    function pos(ya) {
+      if (!nav.clientWidth) return; mide(); var k = activo(); if (dedo) return;
+      pil.style.opacity = k < 0 ? "0" : "1"; if (k < 0) return;
+      var nuevo = !w; w = M.b[k].w; tx = M.b[k].l; tg = 0; tgo = 0;
+      if (ya === true || nuevo || !activas()) { cancelAnimationFrame(raf); raf = 0; x = tx; g = vx = vg = goma = vgo = 0; pinta(); } else anda();
+    }
+    function local(e) { var r = nav.getBoundingClientRect(); return (e.clientX - r.left) / r.width * nav.offsetWidth - nav.clientLeft; }
+    function sigue(e) {
+      var c = local(e), lo = M.b[0].l, hi = M.b[M.b.length - 1].l, t = c - w / 2;
+      tx = Math.max(lo, Math.min(hi, t)); var f = t - tx; tgo = f ? (f > 0 ? 1 : -1) * Math.min(14, Math.sqrt(Math.abs(f)) * 1.6) : 0;
+    }
+    nav.addEventListener("pointerdown", function (e) {
+      if (!activas() || dedo || (e.button && e.button !== 0) || !e.isPrimary) return;
+      mide(); if (!w || pil.style.opacity === "0") { w = M.b[0].w; x = Math.max(0, local(e) - w / 2); pil.style.opacity = "1"; }
+      dedo = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), m: false }; nav.classList.remove("s2-encoge");
+      tg = 1; var k = cerca(local(e)); tx = M.b[k].l; anda();
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (!dedo || e.pointerId !== dedo.id) return;
+      if (!dedo.m && Math.abs(e.clientX - dedo.x) > 6) dedo.m = true;
+      if (dedo.m) sigue(e);
+    }, { passive: true });
+    function suelta(e) {
+      if (!dedo || e.pointerId !== dedo.id) return;
+      var d = dedo, k = cerca(tx + w / 2), fuera = e.type === "pointercancel" || e.clientY < nav.getBoundingClientRect().top - 90; dedo = null; tgo = 0; tg = 0;
+      if (!fuera && (d.m || performance.now() - d.t > 400)) { mudo = performance.now() + 450; bs[k].click(); }
+      // Un toque normal lo abre el propio clic del botón; aquí solo vuelve la burbuja a su sitio.
+      setTimeout(pos, d.m || fuera ? 0 : 60);
+    }
+    window.addEventListener("pointerup", suelta); window.addEventListener("pointercancel", suelta);
+    nav.addEventListener("click", function (e) { if (e.isTrusted && performance.now() < mudo) { e.stopPropagation(); e.preventDefault(); } }, true);
+    nav.addEventListener("contextmenu", function (e) { if (dedo) e.preventDefault(); });
+    // Como en el iPhone: al bajar leyendo se encoge un poco; al subir o tocarla, vuelve.
+    var uy = window.pageYOffset, ac = 0;
+    window.addEventListener("scroll", function () {
+      var y = window.pageYOffset, d = y - uy; uy = y; ac = d > 0 === ac > 0 ? ac + d : d; if (!activas() || dedo) return;
+      if (y < 60 || ac < -14) nav.classList.remove("s2-encoge"); else if (ac > 40) nav.classList.add("s2-encoge");
+    }, { passive: true });
+    copia(); var mo = new MutationObserver(function () { pos(); }); bs.forEach(function (b) { mo.observe(b, { attributes: true, attributeFilter: ["class"] }); }); // solo los botones: nunca lo que pinta esta función
+    new MutationObserver(function () { setTimeout(function () { copia(); pos(true); }, 120); }).observe(R, { attributes: true, attributeFilter: ["lang", "data-anim", "style"] });
+    window.addEventListener("resize", function () { pos(true); }); pos(true); setTimeout(function () { copia(); pos(true); }, 600);
   }
   function movimiento() {
     var visto = new WeakSet(), io = window.IntersectionObserver && new IntersectionObserver(function (es) {
@@ -289,7 +361,7 @@
       new MutationObserver(function () { if (p.hidden) return; mueve(p, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: SUAVE }); clearTimeout(tm); tm = setTimeout(mira, 80); }).observe(p, { attributes: true, attributeFilter: ["hidden"] });
     });
     var PUL = "button, a.cta, a.ver, .cat-tile, .store-mini, .rc-ir, .coupon-go, .t2-web, .pb-btn";
-    D.addEventListener("pointerdown", function (e) { var b = e.target.closest && e.target.closest(PUL); if (b) mueve(b, [{ scale: "1" }, { scale: ".95", offset: .35 }, { scale: "1.02", offset: .75 }, { scale: "1" }], { duration: 380, easing: "ease-out" }); }, { passive: true, capture: true });
+    D.addEventListener("pointerdown", function (e) { var b = e.target.closest && e.target.closest(PUL); if (b && !b.closest("#ccBnav")) mueve(b, [{ scale: "1" }, { scale: ".95", offset: .35 }, { scale: "1.02", offset: .75 }, { scale: "1" }], { duration: 380, easing: "ease-out" }); }, { passive: true, capture: true });
     D.addEventListener("click", function (e) { var f = e.target.closest && e.target.closest(".fav"); if (f) mueve($("svg", f) || f, [{ scale: "1" }, { scale: "1.5" }, { scale: ".85" }, { scale: "1" }], { duration: 480, easing: "ease-out" }); }, true);
     $$(".cartnav-btn,.favnav-btn").forEach(function (b) { var ult = b.textContent; new MutationObserver(function () { if (b.textContent !== ult) { ult = b.textContent; mueve(b, [{ transform: "none" }, { transform: "translateY(-6px) scale(1.14)" }, { transform: "none" }], { duration: 460, easing: MUELLE }); } }).observe(b, { childList: true, characterData: true, subtree: true }); });
   }
