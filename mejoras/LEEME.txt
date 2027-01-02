@@ -59,3 +59,4 @@ La tarjeta de la promo de ETECSA de enero sale «Por confirmar en ETECSA» y des
 Barra inferior (sistema.js, menu()): burbuja que sigue al dedo, con muelle y efecto lupa; al soltar abre la pestaña.
 Instalar app (sistema.js, instala()): con instalación directa usa el botón original; si no la hay (iPhone), muestra los pasos en una ventana.
 Pedir desde Cuba: al tocar un producto, ventana con foto, precio y contenido publicado (sistema.js, pedido()). Cookies: fondo liso y texto del tema; el destino se pregunta después.
+Búsqueda (cristal/buscador.js): temas, erratas, sugerencias y repetidos en una sola tarjeta. aplicar_cristal.py mete tres ganchos en index.html (GANCHOS); si cambia ese código, avisa y el resto sigue.

@@ -17,7 +17,12 @@ import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 MARCA = "cc-cristal-v1"
-ARCHIVOS = ("cristal.css", "simbolos.woff2", "tiendas.js", "sistema.js")
+GANCHOS = (
+    ('var shown = (state.recentOnly || state.sort === "unit-asc"', "if (window.CC_agrupa) list = window.CC_agrupa(list);\n        "),
+    ("var shown = all.slice(0, 80);", "if (window.CC_ordena) all = window.CC_ordena(all, q);\n      "),
+    ("list = list.slice(0, 12);", "if (window.CC_ordena) list = window.CC_ordena(list, q);\n        "),
+)
+ARCHIVOS = ("cristal.css", "simbolos.woff2", "tiendas.js", "sistema.js", "buscador.js")
 
 
 def fallo(msg):
@@ -46,7 +51,13 @@ def main():
         shutil.copyfile(os.path.join(AQUI, "cristal", a), sitio + "/assets/" + a)
     previo = '<script>try{var a=localStorage.getItem("cubacompara:anim");document.documentElement.setAttribute("data-anim",a==="0"||(a!=="1"&&matchMedia("(prefers-reduced-motion: reduce)").matches)?"0":"1")}catch(e){}addEventListener("beforeinstallprompt",function(){window.CC_inst=1});</script>\n'
     enlace = previo + '<link rel="stylesheet" id="cc-cristal-v1" href="assets/cristal.css?v=%s">\n' % v
-    guion = '<script defer src="assets/tiendas.js?v=%s"></script><script defer src="assets/sistema.js?v=%s"></script>\n' % (v, v)
+    guion = '<script defer src="assets/tiendas.js?v=%s"></script><script defer src="assets/sistema.js?v=%s"></script><script defer src="assets/buscador.js?v=%s"></script>\n' % (v, v, v)
+    # El mismo producto de varios vendedores se junta justo antes de pintar. Si cambia el código, se avisa y se sigue.
+    for ancla, nuevo in GANCHOS:
+        if h.count(ancla) == 1:
+            h = h.replace(ancla, nuevo + ancla)
+        else:
+            print("::warning::No encuentro dónde juntar repetidos: %s" % ancla[:40])
     open(ruta, "w", encoding="utf-8").write(h.replace("</head>", enlace + "</head>").replace("</body>", guion + "</body>"))
     print("Iconos y cristal aplicados.")
 

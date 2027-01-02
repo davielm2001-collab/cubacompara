@@ -347,7 +347,7 @@
       if (p.cur !== S.cur) { var o = txt("span", "", window.fmtVal ? window.fmtVal(p.price, p.cur) + " " : ""); if (o.textContent) { o.appendChild(el("span", "", "pEn")); pr.appendChild(o); } }
       if (p.was && window.fmtVal) { var w = el("span"); w.appendChild(el("span", "", "pAntes")); w.appendChild(D.createTextNode(" " + window.fmtVal(p.was, p.cur))); pr.appendChild(w); }
       if (window.isOutUI && window.isOutUI(p)) pr.appendChild(el("span", "badge-out", "pOut"));
-      c.appendChild(pr);
+      c.appendChild(pr); var vn = window.CC_vende && window.CC_vende(id, function () { fuera(); }); if (vn) c.appendChild(vn);
       if (combo) {
         c.appendChild(el("h4", "", "pTrae"));
         if (L.length) { var ul = el("ul", "s2-trae"); L.forEach(function (i) { ul.appendChild(txt("li", "", i.charAt(0).toUpperCase() + i.slice(1))); }); c.appendChild(ul); c.appendChild(el("p", "s2-pn", "pTraeS")); }
