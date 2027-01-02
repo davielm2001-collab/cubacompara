@@ -20,7 +20,7 @@
     eneroT: ["Anunciada para recargas de 500 a 1.250 CUP, del 1 al 31 de enero.", "Announced for top-ups of 500 to 1,250 CUP, January 1 to 31."],
     porConf: ["Por confirmar en ETECSA", "To be confirmed with ETECSA"], verE: ["Ver en etecsa.cu", "See etecsa.cu"],
     cond: ["Condiciones", "Conditions"], det: ["Detalles", "Details"], precios: ["Cómo se calculan los precios", "How prices are calculated"],
-    pVer: ["Ver foto", "See photo"], pVerC: ["Ver foto y qué trae", "See photo and contents"], pTrae: ["Qué trae", "What's in it"], pTraeS: ["Contenido publicado por la tienda.", "Contents as published by the store."],
+    pVer: ["Ver foto", "See photo"], pVerC: ["Ver foto y qué trae", "See photo and contents"], pTrae: ["Qué trae", "What's in it"], pTraeS: ["Lista publicada por la tienda. La foto puede ser orientativa.", "List published by the store. The photo may be for reference only."],
     pSin: ["No tenemos la lista de lo que trae. Compruébala en la tienda antes de pagar.", "We don't have the list of contents. Check it at the store before paying."],
     pTienda: ["Ver en la tienda", "See at the store"], pAdd: ["Añadir a la lista", "Add to the list"], pAdded: ["Ya está en tu lista", "Already in your list"], pOut: ["Agotado", "Out of stock"], pEn: ["en la tienda", "at the store"], pAntes: ["Antes:", "Before:"],
     insT: ["Pon CubaCompara en tu pantalla", "Add CubaCompara to your screen"], insS: ["Se abre como una app. Es gratis y no ocupa casi nada.", "It opens like an app. It is free and takes almost no space."],
@@ -311,8 +311,17 @@
 
   /* ---------- Pedir desde Cuba: ventana pequeña con la foto y lo que trae ----------
      La lista sigue sin fotos (conexiones lentas): cada foto se pide solo al tocar su producto. */
+  // Leído en la ficha oficial el 2 ene 2027. Solo vale mientras el precio siga igual: si la tienda
+  // cambia el combo, deja de salir. La nota del producto («Incluye: …») siempre tiene preferencia.
+  var TRAE = {
+    "combo-economico": [43.89, "5 lb de pollo|5 lb de arroz|1 pomo de aceite de 900 ml|1 picadillo mixto de 400 g|1 paquete de salchichas de 10 unidades|1 café La Llave de 284 g|1 tomate frito de 390 g|1 paquete de fideos de 400 g"],
+    "combo-especial": [57.75, "5 lb de arroz|5 lb de frijoles negros|5 lb de pollo|2 salchichas cocktail de 350 g|2 pomos de aceite de 900 ml|1 aceitunas sin hueso de 314 g|1 café La Llave de 284 g"],
+    "todo-listo": [54.74, "1 picadillo MDM de pollo de 450 g|1 carne de res molida Columba de 1 kg|1 pasta boloñesa en lata Huertas de 415 g|2 garbanzos Arbel de 1 kg|1 refresco gaseado Santa Naranja, 6 uds|1 agua mineral Ciego Montero, 12 uds de 500 ml|1 set de cubiertos, 25 uds|1 leche en polvo Mumilk de 1 kg|1 aceite de girasol Abril de 1 l|1 galleta Cristal Todeschini de 420 g"],
+    "combo-albondigas": [20, "3 albóndigas de res Alleza de 500 g|2 espaguetis vegetales Gallo de 400 g|2 tomates fritos Didi de 390 g|1 queso de mezcla tierno Maese Becquer de 200 g"],
+    "combo-trinidad": [32.95, "1 botella de aceite de 900 ml (marca según disponibilidad)|1 bolsa de leche en polvo de 1 kg|1 paquete de café"]
+  };
   function trae(p) {
-    var m = /(?:incluye:|contiene:?|este lleva|contenido[^:.]{0,80}:)\s*([^]+?)(?=\.\s+[A-ZÁÉÍÓÚÑ]|\.\s*$|$)/i.exec(p.note || ""); if (!m) return [];
+    var m = /(?:incluye:|contiene:?|este lleva|contenido[^:.]{0,80}:)\s*([^]+?)(?=\.\s+[A-ZÁÉÍÓÚÑ]|\.\s*$|$)/i.exec(p.note || ""), g = TRAE[p.id]; if (!m) return g && g[0] === p.price ? g[1].split("|") : [];
     var L = m[1].replace(/\s*\(según su ficha oficial\)/i, "").split(/,\s+(?![^(]*\))/), u = L.pop().split(/\s+y\s+(?![^(]*\))/);
     L = L.concat(u.length > 1 ? [u.slice(0, -1).join(" y "), u[u.length - 1]] : u).map(function (x) { return x.trim(); }).filter(Boolean);
     return L.length > 1 ? L : [];
