@@ -132,9 +132,10 @@
     try {
       var fest = festHoy();
       if (!fest || !document.body) return;
+      try { if (localStorage.getItem("cubacompara:anim") === "0") return; } catch (e) { }
       if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       document.body.setAttribute("data-fest", fest);
-      var go = function () { setTimeout(function () { var s = document.createElement("script"); s.src = "/assets/fest/fest-fx.js?v=3"; s.async = true; document.head.appendChild(s); }, 500); };
+      var go = function () { setTimeout(function () { var s = document.createElement("script"); s.src = "/assets/fest/fest-fx.js?v=4"; s.async = true; document.head.appendChild(s); }, 500); };
       if (document.readyState === "complete") go(); else window.addEventListener("load", go);
     } catch (e) { /* un adorno nunca debe romper la ficha */ }
   }

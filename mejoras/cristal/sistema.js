@@ -1,0 +1,299 @@
+/* CubaCompara · Sistema visual (ene 2027).
+   Ordena lo que la web ya pinta: no crea precios ni datos. Cada bloque va aparte y,
+   si uno falla, esa parte se queda como siempre. */
+(function () {
+  "use strict";
+  var D = document, R = D.documentElement, KEY = "cubacompara:anim";
+  function $(q, c) { return (c || D).querySelector(q); }
+  function $$(q, c) { return Array.prototype.slice.call((c || D).querySelectorAll(q)); }
+  function prueba(f) { try { f(); } catch (e) { } }
+  var T = {
+    info: ["Más información", "More information"], anim: ["Animaciones y efectos", "Animations and effects"],
+    animS: ["Si tu móvil va lento, apágalas", "Turn them off if your phone is slow"],
+    cuanto: ["¿Cuánto quieres recargar?", "How much do you want to top up?"], mejor: ["Mejor precio", "Best price"], ir: ["Recargar", "Top up"],
+    porEuro: ["CUP por €", "CUP per €"], ahorra: ["Ahorras hasta", "Save up to"], frente: ["frente al más caro", "versus the most expensive"],
+    app: ["Solo en su app", "Only in their app"],
+    sin: ["Sin precio publicado para este importe", "No published price for this amount"], visto: ["Precio visto el", "Price seen on"], conf: ["Confírmalo antes de pagar.", "Confirm it before paying."],
+    tabla: ["Tabla completa, promos anteriores y condiciones", "Full table, past promos and conditions"],
+    dinero: ["¿Quieres enviar dinero?", "Want to send money?"], afi: ["Afiliado", "Affiliate"], promo: ["Promo ETECSA vigente", "Current ETECSA promo"],
+    enero: ["Enero: internet ilimitado 10 días", "January: 10 days of unlimited internet"],
+    eneroT: ["Anunciada para recargas de 500 a 1.250 CUP, del 1 al 31 de enero.", "Announced for top-ups of 500 to 1,250 CUP, January 1 to 31."],
+    porConf: ["Por confirmar en ETECSA", "To be confirmed with ETECSA"], verE: ["Ver en etecsa.cu", "See etecsa.cu"],
+    cond: ["Condiciones", "Conditions"], det: ["Detalles", "Details"], precios: ["Cómo se calculan los precios", "How prices are calculated"],
+    clave: ["Cambiar contraseña", "Change password"], claveS: ["La de tu cuenta", "For your account"], salir: ["Cerrar sesión", "Sign out"],
+    privS: ["Tu cuenta solo guarda tus favoritos, tu lista, tus avisos y tus ajustes. Cada persona solo ve sus propios datos.", "Your account only stores your favorites, list, alerts and settings. Each person only sees their own data."],
+    recoS: ["Favoritos, lista y avisos se quedan", "Favorites, list and alerts stay"],
+    orden: ["Cómo se ordenan", "How they are sorted"], catS: ["Moneda y orden de los precios", "Currency and order of prices"],
+    sinCob: ["Ver también los que no publican cobertura", "Also show those without published coverage"], presu: ["Arma tu envío por presupuesto", "Build a shipment by budget"]
+  };
+  function en() { return R.lang === "en" ? 1 : 0; }
+  function t(k) { return T[k][en()]; }
+  function el(tag, cls, key) { var e = D.createElement(tag); if (cls) e.className = cls; if (key) { e.setAttribute("data-s2", key); e.textContent = t(key); } return e; }
+  function txt(tag, cls, s) { var e = el(tag, cls); e.textContent = s; return e; }
+  new MutationObserver(function () {
+    $$("[data-s2]").forEach(function (x) { x.textContent = t(x.getAttribute("data-s2")); });
+    $$("[data-s2a]").forEach(function (x) { x.setAttribute("aria-label", t(x.getAttribute("data-s2a")) + (x.getAttribute("data-s2n") ? ": " + x.getAttribute("data-s2n") : "")); });
+  }).observe(R, { attributes: true, attributeFilter: ["lang"] });
+
+  /* ---------- animaciones: encendidas de fábrica ---------- */
+  var menos = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  function guardada() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function activas() { var g = guardada(); return g === "1" || (g !== "0" && !(menos && menos.matches)); }
+  function pon() { R.setAttribute("data-anim", activas() ? "1" : "0"); }
+  pon();
+  var MUELLE = "cubic-bezier(.2,1.25,.35,1)", SUAVE = "cubic-bezier(.2,.8,.2,1)";
+  function mueve(e, k, o) { if (e && e.animate && activas()) return e.animate(k, o); }
+
+  /* ---------- abrir y cerrar ---------- */
+  var nid = 0;
+  function pliega(boton, panel, abierto) {
+    panel.id = panel.id || "s2p" + (++nid);
+    boton.setAttribute("aria-controls", panel.id);
+    function ver(a) { panel.hidden = !a; boton.setAttribute("aria-expanded", a ? "true" : "false"); }
+    ver(!!abierto);
+    boton.addEventListener("click", function () {
+      var a = panel.hidden; ver(a);
+      if (a) mueve(panel, [{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: SUAVE });
+    });
+  }
+  function chev(nombre, key) { var b = el("button", "t2-det"); b.type = "button"; b.setAttribute("data-s2a", key || "det"); if (nombre) b.setAttribute("data-s2n", nombre); b.setAttribute("aria-label", t(key || "det") + (nombre ? ": " + nombre : "")); return b; }
+
+  // Las explicaciones de cada sección se guardan detrás de un botón «i» junto al título.
+  function info(h, nodos) {
+    nodos = nodos.filter(Boolean);
+    if (!h || !nodos.length || h.querySelector(".s2-i")) return;
+    var b = el("button", "s2-i"), p = el("div", "s2-info");
+    b.type = "button"; b.textContent = "i"; b.setAttribute("data-s2a", "info"); b.setAttribute("data-s2n", h.textContent.trim()); b.setAttribute("aria-label", t("info") + ": " + h.textContent.trim());
+    nodos.forEach(function (n) { p.appendChild(n); });
+    h.appendChild(b); h.insertAdjacentElement("afterend", p); pliega(b, p);
+  }
+  function saca(d) { var ps = $$(":scope > p", d); if (d.parentNode) d.parentNode.removeChild(d); return ps; }
+  function cabeceras() {
+    $$(".tabpanel .sec-head").forEach(function (sh) {
+      var h = $("h2", sh); if (!h) return;
+      var n = $$(":scope > p", sh).filter(function (p) { return !p.id || p.id === "storesIntro"; }).filter(function (p) { return !p.classList.contains("ship-entry-row"); });
+      $$(":scope > details.t2-sobre", sh).forEach(function (d) { n = n.concat(saca(d)); });
+      var sig = sh.nextElementSibling;
+      if (sig && sig.matches("details.more-info")) n = n.concat(saca(sig));
+      var caja = sh.parentNode;
+      if (caja.classList.contains("sec-block")) n = n.concat($$(":scope > #suggNote, :scope > #dropsNote, :scope > .reco-foot .reco-privacy", caja));
+      info(h, n);
+    });
+  }
+
+  /* ---------- Inicio ---------- */
+  function inicio() {
+    var ped = $(".ped-card"), ah = $(".ah-card");
+    if (ped && ah) { var duo = el("div", "s2-duo"); ped.parentNode.insertBefore(duo, ped); duo.appendChild(ped); duo.appendChild(ah); }
+    var dn = $("#destNote"), pn = $("#payNote");
+    if (dn && pn) {
+      var d = el("details", "s2-nota"); d.appendChild(el("summary", "", "precios"));
+      dn.parentNode.insertBefore(d, dn); d.appendChild(dn); d.appendChild(pn);
+    }
+  }
+
+  // Inicio: la explicación de «Compara y ahorra» y el borrado de recomendaciones (también en el perfil) van tras la «i».
+  function inicio2() {
+    var cb = $(".compare-box"); if (cb) info($("h3", cb), [$(".cb-sub", cb)]);
+    var rf = $(".reco-foot"), i = rf && $(".s2-info", rf.closest(".sec-block")); if (i) i.appendChild(rf);
+    var sn = $("#sortNote"), rl = $("#panel-catalogo .results-line");
+    if (sn && rl) { var d = el("details", "s2-nota"); d.appendChild(el("summary", "", "catS")); sn.parentNode.insertBefore(d, sn); $$("p,div", rl).forEach(function (x) { if (/^(Precios en|Prices in)/.test(x.textContent.trim()) && !x.children.length) d.appendChild(x); }); d.appendChild(sn); }
+  }
+
+  /* ---------- Guías y Ofertas ---------- */
+  function guias() {
+    $$("#panel-guia .guide-art").forEach(function (a) {
+      var h = $("h3", a); if (!h) return;
+      var caja = el("div", "s2-cuerpo"), b = chev(h.textContent.trim()), cab = el("div", "s2-cab");
+      $$(":scope > *", a).forEach(function (x) { if (x !== h) caja.appendChild(x); });
+      cab.appendChild(h); cab.appendChild(b); a.appendChild(cab); a.appendChild(caja); pliega(b, caja);
+      cab.addEventListener("click", function (e) { if (!e.target.closest("button")) b.click(); }); a.classList.add("s2-art");
+    });
+    var m = $("#panel-guia .maint");
+    if (m) { var h3 = $("h3", m); info(h3, $$("p", m).concat($$(":scope > ul", m))); }
+  }
+  function ofertas() {
+    $$(".coupon-card").forEach(function (c) {
+      var n = $$(".coupon-cond,.coupon-exp", c), go = $(".coupon-go", c); if (!n.length || !go) return;
+      var b = el("button", "s2-mini", "cond"), p = el("div", "s2-cuerpo"); b.type = "button";
+      n.forEach(function (x) { p.appendChild(x); }); go.insertAdjacentElement("afterend", b); b.insertAdjacentElement("afterend", p); pliega(b, p);
+    });
+  }
+
+  /* ---------- Envíos ---------- */
+  function envios() {
+    var root = $("#shipRoot"); if (!root) return;
+    function arregla() {
+      $$(".ship-card:not(.s2)", root).forEach(function (c) {
+        c.classList.add("s2");
+        var h = $("h3", c), f = $$(":scope > .ship-row", c); if (!h || f.length < 5) return;
+        var b = chev(h.textContent.trim()), cab = el("div", "s2-cab"), p = el("div", "s2-cuerpo");
+        [f[0], f[3], f[4]].forEach(function (x) { p.appendChild(x); });
+        c.insertBefore(cab, h); cab.appendChild(h); cab.appendChild(b); c.appendChild(p); pliega(b, p);
+      });
+      var nl = $$(".ship-note-line", root).filter(function (p) { return !p.closest("details"); }).filter(function (p) { return /^(Orden dentro|Order within)/.test(p.textContent.trim()); })[0];
+      if (nl) { var dt = el("details", "s2-nota"); dt.appendChild(el("summary", "", "orden")); nl.parentNode.insertBefore(dt, nl); dt.appendChild(nl); }
+      var g = $$(".dir-group-title", root).pop(), l = g && g.nextElementSibling;
+      if (g && l && !g._s2 && $$(".ship-card", l).length > 4 && $$(".ship-card", root).length > $$(".ship-card", l).length) {
+        g._s2 = 1; var b2 = el("button", "s2-mini", "sinCob"), w = el("div"); b2.type = "button";
+        g.parentNode.insertBefore(b2, g); b2.insertAdjacentElement("afterend", w); w.appendChild(g); w.appendChild(l); pliega(b2, w);
+      }
+    }
+    new MutationObserver(function () { prueba(arregla); }).observe(root, { childList: true }); arregla();
+  }
+
+  /* ---------- Recargas ---------- */
+  function num(s) { return parseFloat(s.replace(/\./g, "").replace(",", ".")); }
+  function eur(v) { return v.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function recargas() {
+    var P = $("#panel-recargas"), tab = $(".rcmp-table", P), ver = $(".rcmp-verdict", P); if (!tab || !ver) return;
+    var ti = $$(".sec-head p, .more-info p, .s2-info p", P).map(function (p) { return p.textContent; }).join(" ");
+    var cambio = (/1\s*€\s*=\s*([\d,]+)\s*\$/.exec(ti) || [])[1]; cambio = cambio ? num(cambio) : 0;
+    var F = "(\\d{1,2} de [a-z]+ de \\d{4})", base = (new RegExp("Datos verificados el " + F).exec(ti) || [])[1], re = new RegExp("; ([^;.]+?) fueron reverificados el " + F).exec(ti);
+    var S = [], montos = {};
+    $$("tbody tr", tab).forEach(function (tr) {
+      var td = tr.cells, n = $(".svc", tr), a = $("a.rcmp-go", tr); if (!n || !a) return;
+      var s = { n: n.textContent.trim(), a: a, p: {}, notas: [], dinero: td[3] ? td[3].textContent.trim() : "", afi: /afiliad/i.test(td[4] ? td[4].textContent : "") || /sponsored/.test(a.rel) };
+      Array.prototype.forEach.call(td[1].childNodes, function (x) {
+        if (x.nodeType !== 3) return; var m = /([\d.]+)\s*CUP:\s*([\d.,]+)\s*([€$])/.exec(x.nodeValue.replace(/\u00a0/g, " "));
+        if (m) { s.p[num(m[1])] = { v: num(m[2]), c: m[3] }; montos[num(m[1])] = 1; }
+      });
+      $$(".nc-note,.svc-note,.promo-line", td[1]).forEach(function (x) { if (!x.hidden && !(x.getAttribute("data-end") && new Date(x.getAttribute("data-end") + "T23:59:59") < new Date())) s.notas.push(x.textContent.trim()); });
+      if (!Object.keys(s.p).length) { var h = $("b", td[1]); s.notas.unshift(td[1].firstChild && td[1].firstChild.nodeType === 3 ? (td[1].firstChild.nodeValue + (h && h.parentNode === td[1] ? h.textContent : "")).trim() : ""); }
+      s.f = re && re[1].indexOf(s.n) !== -1 ? re[2] : base;
+      var ms = /verificados el (\d{1,2} de [a-z]+ de \d{4})/.exec(s.notas.join(" ")); if (ms) s.f = ms[1];
+      S.push(s);
+    });
+    var M = Object.keys(montos).map(Number).sort(function (a, b) { return a - b; }); if (M.length < 2 || S.length < 2) return;
+    var sel = M.indexOf(500) !== -1 ? 500 : M[0];
+    var rc = el("div", "rc"), hoy = new Date();
+    // Promo de enero: anunciada por prensa, sin confirmar en etecsa.cu. Solo sale en enero de 2027.
+    if (hoy.getFullYear() === 2027 && hoy.getMonth() === 0) {
+      var pr = el("div", "rc-promo"), pi = el("span", "rc-pi"), pt = el("div"), pe = el("a", "", "verE");
+      pi.setAttribute("aria-hidden", "true"); pt.appendChild(el("span", "rc-tag", "porConf")); pt.appendChild(el("b", "", "enero")); pt.appendChild(el("p", "", "eneroT"));
+      pe.href = "https://www.etecsa.cu/index.php/es/taxonomy/term/116"; pe.target = "_blank"; pe.rel = "noopener"; pt.appendChild(pe);
+      pr.appendChild(pi); pr.appendChild(pt); rc.appendChild(pr);
+    }
+    rc.appendChild(el("h3", "rc-q", "cuanto"));
+    var seg = el("div", "rc-seg"); seg.setAttribute("role", "group");
+    M.forEach(function (m) { var b = txt("button", "", m.toLocaleString("es-ES", { useGrouping: "always" })); b.type = "button"; b.setAttribute("data-m", m); b.setAttribute("aria-label", b.textContent + " CUP"); b.addEventListener("click", function () { sel = m; pinta(true); }); seg.appendChild(b); });
+    rc.appendChild(seg);
+    var res = el("p", "rc-res"); res.setAttribute("aria-live", "polite"); rc.appendChild(res);
+    var ul = el("ul", "rc-lista"); rc.appendChild(ul);
+    S.forEach(function (s) {
+      var li = el("li", "rc-it"), fila = el("div", "rc-fila"), av = el("span", "t2-av"), me = el("div", "rc-me"), pz = el("div", "rc-pz"), ma = el("div", "rc-mas"), pie = el("div", "rc-pie"), b = chev(s.n);
+      av.textContent = s.n.slice(0, 2).toUpperCase(); av.setAttribute("aria-hidden", "true");
+      if (window.CC_logo) window.CC_logo(av, s.n, s.a.href);
+      me.appendChild(txt("b", "", s.n)); s.sub = el("span", "rc-sub"); me.appendChild(s.sub);
+      s.ta = el("span", "rc-best", "mejor"); me.insertBefore(s.ta, me.firstChild);
+      if (s.afi) me.appendChild(el("span", "rc-afi", "afi"));
+      if (/solo en la app/i.test(s.notas.join(" "))) me.appendChild(el("span", "rc-afi", "app"));
+      s.pr = txt("b", "", ""); s.eq = el("span"); pz.appendChild(s.pr); pz.appendChild(s.eq);
+      fila.appendChild(av); fila.appendChild(me); fila.appendChild(pz); fila.appendChild(b); li.appendChild(fila);
+      s.notas.concat(s.dinero ? [s.dinero] : []).filter(Boolean).forEach(function (x) { ma.appendChild(txt("p", "", x)); });
+      if (s.f) { var fp = el("p", "rc-fecha"); fp.appendChild(el("span", "", "visto")); fp.appendChild(D.createTextNode(" " + s.f + ". ")); fp.appendChild(el("span", "", "conf")); ma.appendChild(fp); }
+      li.appendChild(ma); pliega(b, ma);
+      var go = D.createElement("a"); ["href", "target", "rel"].forEach(function (k) { if (s.a.getAttribute(k)) go.setAttribute(k, s.a.getAttribute(k)); });
+      go.className = "rcmp-go rc-ir"; go.appendChild(el("span", "", "ir")); go.appendChild(D.createTextNode(" ↗")); go.addEventListener("click", function () { }); pie.appendChild(go); li.insertBefore(pie, ma);
+      s.li = li;
+    });
+    var fuera = el("div", "rc-fuera"), fl = el("ul", "rc-lista"); fuera.appendChild(el("p", "rc-ft", "sin")); fuera.appendChild(fl); rc.appendChild(fuera);
+    function vale(p) { return p.c === "$" ? (cambio ? p.v / cambio : p.v) : p.v; }
+    function pinta(anim) {
+      var antes = new Map(); if (anim && activas()) S.forEach(function (s) { antes.set(s, s.li.getBoundingClientRect().top); });
+      $$("button", seg).forEach(function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-m") === sel ? "true" : "false"); });
+      var A = S.filter(function (s) { return s.p[sel]; }).sort(function (a, b) { return vale(a.p[sel]) - vale(b.p[sel]); }), B = S.filter(function (s) { return !s.p[sel]; });
+      A.forEach(function (s, i) {
+        var p = s.p[sel], v = vale(p); s.pr.textContent = eur(p.v) + " " + p.c; s.eq.textContent = p.c === "$" && cambio ? "≈ " + eur(v) + " €" : "";
+        s.sub.textContent = (sel / v).toLocaleString("es-ES", { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + " " + t("porEuro"); s.ta.hidden = i !== 0; s.li.classList.toggle("es-mejor", i === 0); ul.appendChild(s.li);
+      });
+      B.forEach(function (s) { s.pr.textContent = s.eq.textContent = s.sub.textContent = ""; s.ta.hidden = true; s.li.classList.remove("es-mejor"); fl.appendChild(s.li); });
+      fuera.hidden = !B.length; res.textContent = "";
+      if (A.length > 1) { var d = vale(A[A.length - 1].p[sel]) - vale(A[0].p[sel]); res.appendChild(el("span", "", "ahorra")); res.appendChild(txt("b", "", " " + eur(d) + " € ")); res.appendChild(el("span", "", "frente")); }
+      antes.forEach(function (y, s) { var dy = y - s.li.getBoundingClientRect().top; if (dy) mueve(s.li, [{ transform: "translateY(" + dy + "px)" }, { transform: "none" }], { duration: 520, easing: SUAVE }); });
+    }
+    var din = S.filter(function (s) { return /^s[ií]/i.test(s.dinero); });
+    if (din.length) { var dd = el("div", "rc-din"); dd.appendChild(el("b", "", "dinero")); dd.appendChild(txt("p", "", din.map(function (s) { return s.n + ": " + s.dinero.replace(/^Sí, el único de la tabla:\s*/i, ""); }).join(" "))); rc.appendChild(dd); }
+    ver.parentNode.insertBefore(rc, ver);
+    var tb = el("button", "s2-mini", "tabla"), caja = el("div", "rc-todo"); tb.type = "button"; rc.insertAdjacentElement("afterend", tb); tb.insertAdjacentElement("afterend", caja);
+    $$(":scope > .rcmp-verdict,:scope > .rcmp-promo,:scope > .rcmp-table,:scope > .rcmp-more", P).forEach(function (x) { caja.appendChild(x); }); pliega(tb, caja);
+    pinta(false); new MutationObserver(function () { pinta(false); }).observe(R, { attributes: true, attributeFilter: ["lang"] });
+  }
+
+  /* ---------- Perfil, Ajustes y lista ---------- */
+  function ventanas() {
+    var det = $("#profDetailBody");
+    function fila() {
+      var set = $(".prof-set", det); if (!set || $(".s2-sw", set)) return;
+      var r = el("div", "s2-sw"), tx = el("div"), b = el("button", "s2-tog"); tx.appendChild(el("b", "", "anim")); tx.appendChild(el("span", "", "animS"));
+      b.type = "button"; b.setAttribute("role", "switch"); b.setAttribute("data-s2a", "anim"); b.setAttribute("aria-label", t("anim")); b.setAttribute("aria-checked", activas() ? "true" : "false"); b.appendChild(el("i"));
+      b.addEventListener("click", function () {
+        var a = !activas(); try { localStorage.setItem(KEY, a ? "1" : "0"); } catch (e) { }
+        pon(); b.setAttribute("aria-checked", activas() ? "true" : "false");
+        if (a && D.body.getAttribute("data-fest") && !window.CC_fx) { var s = D.createElement("script"); s.src = "assets/fest/fest-fx.js?v=4"; D.head.appendChild(s); }
+      });
+      r.appendChild(tx); r.appendChild(b); set.insertBefore(r, $(".prof-setrow", set));
+    }
+    if (det) { new MutationObserver(function () { prueba(fila); }).observe(det, { childList: true }); fila(); }
+    var L = $("#listPanel"); if (!L) return;
+    info($("#listTitle"), [$(".lst-head p", L)]);
+    var bb = $("#budBox"), bt = bb && $(".bud-t", bb);
+    if (bb && bt) { var c = el("div", "s2-cuerpo"), b = chev(bt.textContent.trim()), cab = el("div", "s2-cab"); $$(":scope > *", bb).forEach(function (x) { if (x !== bt) c.appendChild(x); }); cab.appendChild(bt); cab.appendChild(b); bb.appendChild(cab); bb.appendChild(c); pliega(b, c); cab.addEventListener("click", function (e) { if (!e.target.closest("button")) b.click(); }); }
+  }
+
+  /* ---------- Mi perfil con la sesión iniciada ----------
+     Los botones originales de la cuenta siguen en su tarjeta (ocultos); los nuevos los pulsan. */
+  function cuenta() {
+    var P = $("#profilePanel"), card = $("#acctCard"), aj = $("#profSettingsBtn"), vista = $("#profMenuView"); if (!P || !card || !aj || !vista) return;
+    function pulsa(k) { return function (e) { e.stopPropagation(); var b = card.querySelector('[data-acct="' + k + '"]'); if (b) b.click(); }; }
+    function fila(id, key, sub) {
+      var b = el("button", "profile-item"); b.type = "button"; b.id = id; var ic = el("span", "p-ic"); ic.setAttribute("aria-hidden", "true");
+      var m = el("span", "p-main"); m.appendChild(el("span", "p-label", key)); m.appendChild(el("span", "p-sub", sub)); b.appendChild(ic); b.appendChild(m);
+      var ch = $(".p-chev", aj); if (ch) b.appendChild(ch.cloneNode(true)); return b;
+    }
+    var menu = aj.parentNode, cl = fila("s2Clave", "clave", "claveS"); cl.addEventListener("click", pulsa("go-newpass")); menu.appendChild(cl);
+    // «Borrar mis recomendaciones» pasa a ser una fila más; su explicación queda debajo.
+    var rb = $("#profRecoBtn"), pie = $(".profile-foot", P);
+    if (rb) { rb.className = "profile-item s2-reco"; var ic = el("span", "p-ic"), m = el("span", "p-main"); ic.setAttribute("aria-hidden", "true"); var tx = Array.prototype.filter.call(rb.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); })[0], l = el("span", "p-label"); if (tx) l.appendChild(tx); m.appendChild(l); m.appendChild(el("span", "p-sub", "recoS")); rb.insertBefore(m, rb.firstChild); rb.insertBefore(ic, m); menu.appendChild(rb); }
+    var fin = el("div", "s2-fin"), sal = el("button", "s2-salir", "salir"); sal.type = "button"; sal.addEventListener("click", pulsa("signout")); fin.appendChild(sal); fin.appendChild(el("p", "", "privS")); vista.appendChild(fin);
+    function mira() {
+      var q = $(".acct-who", card), np = !!$("#acctNewPassForm", card), so = card.querySelector('[data-acct="signout"]');
+      if (P.classList.contains("s2-dentro") !== !!q || P.classList.contains("s2-clave") !== np) P.scrollTop = 0;
+      P.classList.toggle("s2-dentro", !!q); P.classList.toggle("s2-clave", np);
+      cl.hidden = fin.hidden = !q; sal.disabled = !!(so && so.disabled);
+      if (q && !$(".s2-ava", card)) { var a = el("span", "s2-ava"); a.setAttribute("aria-hidden", "true"); a.setAttribute("data-no-i18n", ""); a.textContent = (q.textContent.trim().charAt(0) || "·").toUpperCase(); card.insertBefore(a, card.firstChild); }
+    }
+    new MutationObserver(function () { prueba(mira); }).observe(card, { childList: true }); mira();
+    if (pie) pie.classList.add("s2-pie");
+  }
+
+  /* ---------- movimiento ---------- */
+  function menu() {
+    var nav = $("#ccBnav"); if (!nav) return; var pil = el("span", "s2-pil"); pil.setAttribute("aria-hidden", "true"); nav.insertBefore(pil, nav.firstChild); nav.classList.add("con-pil");
+    function pos() { var on = $("button.on", nav); if (!on || !on.offsetWidth) { pil.style.opacity = "0"; return; } pil.style.opacity = "1"; pil.style.width = on.offsetWidth + "px"; pil.style.transform = "translateX(" + on.offsetLeft + "px)"; }
+    new MutationObserver(pos).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"] }); window.addEventListener("resize", pos); pos(); setTimeout(pos, 600);
+  }
+  function movimiento() {
+    var visto = new WeakSet(), io = window.IntersectionObserver && new IntersectionObserver(function (es) {
+      var k = 0; es.forEach(function (e) {
+        if (!e.isIntersecting) return; io.unobserve(e.target);
+        if (e.boundingClientRect.bottom < 0) return;
+        mueve(e.target, [{ opacity: 0, transform: "translateY(24px) scale(.985)" }, { opacity: 1, transform: "none" }], { duration: 560, delay: Math.min(k++, 5) * 55, easing: SUAVE, fill: "backwards" });
+      });
+    });
+    function mira() {
+      if (!io || !activas()) return; var p = $(".tabpanel:not([hidden])"); if (!p) return;
+      $$(":scope > *:not(.sec-block), :scope > .sec-block > *, .cat-tile, .store-mini, #grid > .card, #stores .store-card, .rc-it, .coupon-card, .guide-art, .ship-card", p).forEach(function (e) { if (!visto.has(e)) { visto.add(e); io.observe(e); } });
+    }
+    mira(); var tm; $$(".tabpanel").forEach(function (p) {
+      new MutationObserver(function () { if (p.hidden) return; mueve(p, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: SUAVE }); clearTimeout(tm); tm = setTimeout(mira, 80); }).observe(p, { attributes: true, attributeFilter: ["hidden"] });
+    });
+    var PUL = "button, a.cta, a.ver, .cat-tile, .store-mini, .rc-ir, .coupon-go, .t2-web, .pb-btn";
+    D.addEventListener("pointerdown", function (e) { var b = e.target.closest && e.target.closest(PUL); if (b) mueve(b, [{ scale: "1" }, { scale: ".95", offset: .35 }, { scale: "1.02", offset: .75 }, { scale: "1" }], { duration: 380, easing: "ease-out" }); }, { passive: true, capture: true });
+    D.addEventListener("click", function (e) { var f = e.target.closest && e.target.closest(".fav"); if (f) mueve($("svg", f) || f, [{ scale: "1" }, { scale: "1.5" }, { scale: ".85" }, { scale: "1" }], { duration: 480, easing: "ease-out" }); }, true);
+    $$(".cartnav-btn,.favnav-btn").forEach(function (b) { var ult = b.textContent; new MutationObserver(function () { if (b.textContent !== ult) { ult = b.textContent; mueve(b, [{ transform: "none" }, { transform: "translateY(-6px) scale(1.14)" }, { transform: "none" }], { duration: 460, easing: MUELLE }); } }).observe(b, { childList: true, characterData: true, subtree: true }); });
+  }
+  function todo() { [recargas, cabeceras, inicio, inicio2, guias, ofertas, envios, ventanas, cuenta, menu, movimiento].forEach(prueba); }
+  // Recargas lee importes y cambio cuando la web ya los ha recalculado.
+  if (D.readyState === "complete") todo(); else window.addEventListener("load", todo);
+})();

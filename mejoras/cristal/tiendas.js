@@ -58,6 +58,7 @@
     var ojo = window.IntersectionObserver ? new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { ojo.unobserve(e.target); busca(e.target); } });
     }, { rootMargin: "300px" }) : null;
+    window.CC_logo = function (caja, nombre, web) { if (!WEB[nombre]) WEB[nombre] = web; logo(caja, nombre); };
     function mini() {
       Array.prototype.forEach.call(document.querySelectorAll(".store-mini[data-store-link] .si"), function (si) {
         if (si._logo) return;

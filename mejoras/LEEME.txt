@@ -48,3 +48,11 @@ no hace nada; si la web ha cambiado y no encuentra un punto de anclaje,
 se detiene sin escribir nada.
 
 Probado sobre el despliegue 247 y sobre el paquete publicado el 1 ene 2027 a las 20:09 (hora de Espana). Nada de esto esta publicado.
+
+## Sistema visual (sistema.js, 2 ene 2027)
+Lo instala `aplicar_cristal.py` (no hay paso nuevo en deploy.yml). Ordena lo que la web ya pinta, sin tocar datos:
+selector de recargas leído de `.rcmp-table`, explicaciones tras una «i», guías y condiciones plegadas, perfil con la
+cuenta reordenada (los botones originales siguen en `#acctCard`), menú y ventanas con movimiento.
+Interruptor en Ajustes > «Animaciones y efectos» (`localStorage["cubacompara:anim"]`, "0" = apagado; encendido de fábrica).
+Cortes: móvil hasta 767 px, tableta 768-1023, escritorio desde 1024. Prueba en 10 tamaños: `tools/tabletas.py`.
+La tarjeta de la promo de ETECSA de enero sale «Por confirmar en ETECSA» y desaparece sola el 1 de febrero de 2027.

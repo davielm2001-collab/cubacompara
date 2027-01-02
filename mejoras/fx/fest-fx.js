@@ -8,6 +8,7 @@
     if (!F || window.CC_fx) return;
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!Element.prototype.animate || !window.WeakMap) return;
+    try { if (localStorage.getItem("cubacompara:anim") === "0") return; } catch (e) { }
     window.CC_fx = F;
     var BASE = (document.currentScript && document.currentScript.src || "assets/fest/x").replace(/[^\/]*$/, "");
     var SEL = ".btn-search, .card .cta, body[data-cc-ficha] a.cta, a.ver, .btn-compare, .btn-guide, .ped-card-btn, .ah-card-btn, .pb-btn";
@@ -56,7 +57,7 @@
     /* ---------- estilos ---------- */
     var css = ".ccfx-layer{position:absolute;top:0;left:0;width:100%;height:0;pointer-events:none;z-index:90}" +
       ".ccfx-layer *,.ccfx-zone,.ccfx-zone *{pointer-events:none}" +
-      ".ccfx-cap{position:absolute;top:0;left:0;will-change:transform}" +
+      ".ccfx-cap{position:absolute;inset:0;pointer-events:none}.ccfx-cap *{pointer-events:none}" +
       ".ccfx-t{position:absolute;line-height:0;transform-origin:50% 100%;transition:transform 1.3s linear,opacity .3s}" +
       ".ccfx-t svg{display:block}" +
       ".ccfx-snow{left:5px;right:5px;filter:drop-shadow(0 1px 1.5px rgba(20,50,100,.45))}" +
@@ -97,7 +98,6 @@
       navidad: "snow",
       madre: [[flower("#f2668b", 18), 18, 22.5, "r", 8, 0], [flower("#ffffff", 14), 14, 17.5, "r", 29, .3], [flower("#ff9ec4", 15), 15, 18.75, "l", 10, .55]],
       sanvalentin: [[heart("#e75480", 18), 18, 16.9, "r", 8, 0], [heart("#ff8fab", 12), 12, 11.3, "r", 28, .4]],
-      reyes: [[ART.crown, 25, 17.5, "l", 7, 0]],
       padre: [[ART.bow, 27, 14.8, "r", 9, 0]],
       pascua: [[egg("#c9a7eb", 14), 14, 17.5, "r", 8, 0], [egg("#ffd86b", 12), 12, 15, "r", 24, .35], [egg("#9ee3c1", 12), 12, 15, "l", 10, .6]],
       halloween: [[ART.pumpkin, 21, 18.4, "r", 8, 0]],
@@ -143,7 +143,10 @@
       }
       c._items = items;
       c._el = el;
-      layer.appendChild(c);
+      // Va dentro del propio botón: se mueve con él, sin retraso.
+      c.setAttribute("aria-hidden", "true");
+      if (getComputedStyle(el).position === "static") el.style.position = "relative";
+      el.appendChild(c);
       return c;
     }
 
@@ -186,14 +189,13 @@
       var sx = window.pageXOffset, sy = window.pageYOffset, n = 0;
       for (var i = 0; i < els.length && n < 44; i++) {
         var el = els[i], r = el.getBoundingClientRect();
+        if (el.closest(".cc-car")) continue;
         if (r.width < 64 || r.height < 26 || r.bottom < -vh * 0.5 || r.top > vh * 1.6) continue;
         var c = caps.get(el);
         if (!c) { c = makeCap(el); caps.set(el, c); live.push(c); }
         c._pass = passId;
         n++;
-        c.style.transform = "translate(" + (r.left + sx).toFixed(1) + "px," + (r.top + sy).toFixed(1) + "px)";
-        c.style.width = r.width.toFixed(1) + "px";
-        c.style.height = r.height.toFixed(1) + "px";
+        if (c.parentNode !== el) el.appendChild(c);
         var key = Math.round(r.width) + ":" + Math.round(r.left) + ":" + Math.round(r.top + sy);
         if (c._key !== key || (passId + i) % 7 === 0) { c._key = key; c._gap = gapAbove(el, r); }
         var P = Math.max(0, Math.min(9, c._gap - 2));
